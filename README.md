@@ -8,7 +8,7 @@ Sul telefono, dal menu di Chrome, scegli **Installa app** per averlo a schermo i
 
 ## Animali
 
-66 specie: 35 in savana, 14 in giungla, 18 nel deserto e 10 nell'artico (alcune vivono in più ambienti). Tra queste 19 uccelli, quasi tutti anche in volo.
+66 specie: 35 in savana, 14 in giungla, 18 nel deserto e 10 nell'artico (alcune vivono in più ambienti). Tra queste 20 uccelli, 16 dei quali anche in volo.
 
 ## Crediti
 
