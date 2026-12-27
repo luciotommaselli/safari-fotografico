@@ -31,6 +31,9 @@ export function texData(w,h,data,{repeat=true,mip=true,nearest=false,fmt=null}={
 function params(repeat,mip,nearest){const w=repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,nearest?gl.NEAREST:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,nearest?gl.NEAREST:mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
   if(mip){gl.generateMipmap(gl.TEXTURE_2D);if(aniso===null)aniso=gl.getExtension('EXT_texture_filter_anisotropic')||0;if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}}
+// telefoni con poca memoria: immagini degli animali ridotte
+export const LOW=typeof navigator!=='undefined'&&(navigator.deviceMemory||8)<=4;
+export function fit(im,m){const k=Math.min(1,m/Math.max(im.width,im.height));if(!LOW||k>=1)return im;const c=document.createElement('canvas');c.width=Math.max(4,Math.round(im.width*k));c.height=Math.max(4,Math.round(im.height*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);return c;}
 export function loadImage(url){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('immagine '+url));i.src=url;});}
 export function vbo(data,target){const b=gl.createBuffer();target=target||gl.ARRAY_BUFFER;gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;}
 export function attr(loc,size,type,norm,stride,off,div){gl.enableVertexAttribArray(loc);if(type==='int')gl.vertexAttribIPointer(loc,size,gl.UNSIGNED_BYTE,stride,off);else gl.vertexAttribPointer(loc,size,type,norm,stride,off);if(div)gl.vertexAttribDivisor(loc,div);}

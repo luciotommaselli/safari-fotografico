@@ -3,12 +3,13 @@ import {clamp,lerp,smooth} from './gl.js';
 import {COR} from './species.js';
 import {Pose} from './rig.js';
 import {HS} from './world.js';
+import {WING,takeoff,thinkAir,moveAir} from './fly.js';
 const PI=Math.PI,TAU=2*PI,hyp=Math.hypot,R=Math.random;
 const rnd=(a,b)=>a+(b-a)*R(),wrap=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI;};
 let UID=1;
 export class Animal{
   constructor(sim,d,rig,herd,x,z,o={}){this.id=UID++;this.sim=sim;this.d=d;this.sp=rig;this.herd=herd;this.x=x;this.z=z;this.th=o.th===undefined?R()*TAU:o.th;this.sc=(o.sc||1)*rnd(.95,1.05);this.young=!!o.young;this.tint=d.tint?d.tint.slice():null;{const k=rnd(.92,1.06),c=COR[d.rig||d.id]||[1,1,1,1],t=this.tint||[1,1,1,1];this.tint=[c[0]*t[0]*k,c[1]*t[1]*k,c[2]*t[2]*k,c[3]*t[3]];}
-    this.pose=new Pose(rig);this.v=0;this.wv=0;this.wth=this.th;this.aw=0;this.st='idle';this.t=rnd(0,3);this.act='idle';this.lie=0;this.wLie=0;this.kneel=0;this.neck='normal';this.nk=2;this.look=0;this.lookW=0;this.run=false;this.y=sim.w.height(x,z);this.gy=this.y;this.dist=99;this.lod=1;this.shd=1;this.fl=0;this.ch=0;this.yr=0;this.sl=0;this.frame=(R()*8)|0;this.L=rig.md.len*this.sc;this.swim=0;this.tailU=0;this.alarm=0;this.cd=0;this.stuck=0;}
+    this.pose=new Pose(rig);this.v=0;this.wv=0;this.wth=this.th;this.aw=0;this.st='idle';this.t=rnd(0,3);this.act='idle';this.lie=0;this.wLie=0;this.kneel=0;this.neck='normal';this.nk=2;this.look=0;this.lookW=0;this.run=false;this.y=sim.w.height(x,z);this.gy=this.y;this.dist=99;this.lod=1;this.shd=1;this.fl=0;this.ch=0;this.yr=0;this.sl=0;this.frame=(R()*8)|0;this.L=rig.md.len*this.sc;this.swim=0;this.tailU=0;this.alarm=0;this.cd=0;this.stuck=0;this.air=0;this.fk=0;this.rl=0;this.wp=0;this.vy=0;this.hid=false;this.can=!!WING[rig.id]&&!d.nofly;}
   set(st,t){this.st=st;this.t=t===undefined?rnd(4,10):t;}
 }
 class Herd{constructor(sim,d,list){this.sim=sim;this.d=d;this.a=list;this.mode='graze';this.t=rnd(20,90);this.goal=null;this.gx=0;this.gz=0;this.center();this.home=[this.cx,this.cz];this.thirst=rnd(0,1);}
@@ -18,7 +19,7 @@ export class Sim{
   addGroup(d,rig,n,x,z,o={}){const l=[];const H=new Herd(this,d,[{x,z}]);for(let i=0;i<n;i++){let px=x,pz=z;for(let k=0;k<14;k++){const r=Math.sqrt(R())*(d.R||10)*(n>1?1:0),a=R()*TAU;px=x+Math.cos(a)*r;pz=z+Math.sin(a)*r;if(this.ok(px,pz,d))break;}
       const young=d.young&&n>2&&i>=n-Math.max(1,Math.round(n*d.young));const a=new Animal(this,d,rig,H,px,pz,{sc:(d.sc||1)*(young?rnd(.5,.72):1),young,th:o.th});l.push(a);this.animals.push(a);}
     H.a=l;H.center();H.home=[x,z];this.herds.push(H);this.newMode(H,true);for(const a of l){this.pick(a);a.t*=R();if(a.wLie){a.lie=1;}}return H;}
-  ok(x,z,d){const w=this.w;if(Math.max(Math.abs(x),Math.abs(z))>HS-16)return false;const dp=w.depth(x,z);if(d.kind==='hippo'||d.kind==='croc'||d.kind==='seal')return dp<1.9;if(dp>-.25)return false;for(const o of w.near(x,z,3))if(!o.soft&&hyp(o.x-x,o.z-z)<o.r+.8)return false;return true;}
+  ok(x,z,d){const w=this.w;if(Math.max(Math.abs(x),Math.abs(z))>HS-16)return false;const dp=w.depth(x,z);if(d.wade)return dp>.02&&dp<d.wade;if(d.coast&&dp<-3.2)return false;if(d.kind==='hippo'||d.kind==='croc'||d.kind==='seal')return dp<1.9;if(dp>-.25)return false;for(const o of w.near(x,z,3))if(!o.soft&&hyp(o.x-x,o.z-z)<o.r+.8)return false;return true;}
   day(d){const t=this.time;return d.act?(d.act[t]===undefined?.5:d.act[t]):.6;}
   newMode(h,first){const d=h.d,ac=this.day(d),r=R();h.t=rnd(30,90);h.goal=null;const w=this.w;
     if(d.kind==='hippo'){h.mode=this.time==='notte'?'graze':'water';h.t=1e9;return;}
@@ -26,6 +27,7 @@ export class Sim{
     if(r>ac){h.mode='rest';h.t=rnd(60,180);const tr=this.shadeNear(h.cx,h.cz,45);if(tr&&d.shade&&!first)h.goal=[tr.x+rnd(-3,3),tr.z+rnd(-3,3)];return;}
     h.thirst+=rnd(.05,.3);const wt=w.b.water&&w.b.water[0];
     if(!first&&h.thirst>1&&wt&&!d.nodrink){h.thirst=0;const s=this.shore(h.cx,h.cz);if(s){h.mode='drink';h.goal=s;h.t=160;return;}}
+    if(!first&&d.flies&&h.a[0].can&&R()<d.flies&&takeoff(this,h,null,'move'))return;
     if(!first&&R()<.42){h.mode='travel';h.t=rnd(30,70);for(let i=0;i<12;i++){const a=R()*TAU,l=rnd(35,(d.roam||90));const x=clamp(h.home[0]+Math.cos(a)*l,-HS+45,HS-45),z=clamp(h.home[1]+Math.sin(a)*l,-HS+45,HS-45);if(this.ok(x,z,d)&&hyp(x-h.cx,z-h.cz)>18){h.goal=[x,z];break;}}return;}
     h.mode=d.kind==='cat'?'prowl':'graze';}
   shadeNear(x,z,r){let b=null,m=r;for(const o of this.w.near(x,z,r))if(o.tree&&o.h>4){const d=hyp(o.x-x,o.z-z);if(d<m){m=d;b=o;}}return b;}
@@ -44,12 +46,12 @@ export class Sim{
     else if(r<.95){a.set('stroll',rnd(3,8));a.wth=a.th+rnd(-1.3,1.3);a.wv=d.walk*rnd(.6,.95);}
     else if(d.lie&&R()<d.lie){a.set('lie',rnd(25,70));a.wLie=1;a.neck='lie';}else a.set('stand',4);}
   dirTo(a,p){if(!p){const h=a.herd;const e=(d=>d>1?Math.atan2(h.home[1]-a.z,h.home[0]-a.x):a.th)(hyp(h.home[0]-a.x,h.home[1]-a.z)/(a.d.roam||80));return e+rnd(-.8,.8);}return Math.atan2(p[1]-a.z,p[0]-a.x);}
-  alarmHerd(h,src,px,pz,why){if(h.mode==='flee')return;const d=h.d;h.mode='flee';h.t=rnd(9,16);h.goal=null;const ax=Math.atan2(h.cz-pz,h.cx-px);h.fa=ax+rnd(-.35,.35);for(const a of h.a){const l=a===src?0:hyp(a.x-src.x,a.z-src.z)/ (d.kind==='mega'?14:38)+rnd(0,.35);a.set('flee',l);a.fl=rnd(9,16);a.wLie=0;a.neck='alert';a.nk=6;}
+  alarmHerd(h,src,px,pz,why){if(h.mode==='flee'||h.mode==='air')return;const d=h.d;if(d.burrow){this.dive(h,src);return;}if(src.can&&takeoff(this,h,{x:px,z:pz},'player')){if(this.hooks.flee&&why==='player')this.hooks.flee(h);return;}h.mode='flee';h.t=rnd(9,16);h.goal=null;const ax=Math.atan2(h.cz-pz,h.cx-px);h.fa=ax+rnd(-.35,.35);for(const a of h.a){const l=a===src?0:hyp(a.x-src.x,a.z-src.z)/ (d.kind==='mega'?14:38)+rnd(0,.35);a.set('flee',l);a.fl=rnd(9,16);a.wLie=0;a.neck='alert';a.nk=6;}
     if(this.hooks.flee&&why==='player')this.hooks.flee(h);
     // l'allarme si propaga alle specie vicine
     for(const g of this.herds)if(g!==h&&g.mode!=='flee'&&g.d.kind==='prey'&&d.kind==='prey'&&hyp(g.cx-h.cx,g.cz-h.cz)<45)for(const a of g.a)a.aw=Math.min(.75,a.aw+.45);}
   // percezione del visitatore: vista, udito, odore portato dal vento
-  sense(a,P,dt){const d=a.d,dx=P.x-a.x,dz=P.z-a.z,D=a.dist,jeep=P.mode==='jeep',fd=jeep?d.fj:d.fd;if(!fd||D>fd*3.2+12){a.aw=Math.max(0,a.aw-dt*.09);return;}
+  sense(a,P,dt){if(a.air||a.hid){a.aw=0;return;}const d=a.d,dx=P.x-a.x,dz=P.z-a.z,D=a.per?hyp(a.dist,(a.y-a.gy)*1.6):a.dist,jeep=P.mode==='jeep',fd=jeep?d.fj:d.fd;if(!fd||D>fd*3.2+12){a.aw=Math.max(0,a.aw-dt*.09);return;}
     const S=fd*2.5;let vis=clamp(1.12-D/S,0,1);vis*=vis;const sp=P.speed;let m;if(jeep)m=sp<.4?.10:sp<2.6?.34:sp<6?.85:1.7;else m=(sp<.15?.13:sp<1.0?.42:sp<2.1?1:2.1)*(P.crouch?.52:1);
     let ang=Math.abs(wrap(Math.atan2(dz,dx)-a.th-a.pose.lookY));let f=ang<2.2?1:ang<2.7?.5:.16;if(d.kind==='cat'||d.kind==='bear')f=ang<1.2?1:ang<1.9?.5:.15;if(a.neck==='graze'||a.neck==='drink')f*=.55;if(a.st==='lie')f*=.6;const night=this.time==='notte'?.7:1;let cov=1;if(!jeep)cov=P.cover;
     const see=vis*m*f*cov*night;const hear=(jeep?(sp>.4?.05+sp*.022:0):(sp>2.2?.5:sp>1.2?.12:sp>.2?.02:0)*(P.crouch?.4:1))*clamp(1.5-D/(fd*1.25),0,1);
@@ -57,11 +59,17 @@ export class Sim{
     let r=(see*1.05+hear+smell)*(d.shy||1);if(D<fd*.30&&f>.2)r+=jeep?.12:.55*m+.12;if(r<.035)a.aw=Math.max(0,a.aw-dt*.075);else a.aw=Math.min(1.4,a.aw+r*dt);a.seen=see;}
   danger(a,P,dt){const g=a.d.danger;if(!g)return false;const jeep=P.mode==='jeep',lim=jeep?g.j:g.f;if(!lim||a.young)return false;if(a.cd>0)return false;if(a.dist<lim&&a.aw>.45&&P.safe<=0){a.herd.mode==='flee';a.set('warn',rnd(1.6,2.8));a.ch=0;a.neck=g.low?'low':'alert';a.nk=5;a.wLie=0;if(this.hooks.warn)this.hooks.warn(a);return true;}return false;}
   update(dt,P){this.t+=dt;this.tk++;const w=this.w;P.cover=1;if(P.mode!=='jeep'){for(const o of w.near(P.x,P.z,3.5))if(o.cover>.3&&(o.h>.9||P.crouch)&&hyp(o.x-P.x,o.z-P.z)<o.r+2.4)P.cover=Math.min(P.cover,1-o.cover*.62);const g=w.b.grassTex?w.zoneAt(P.x,P.z,0):0;if(P.crouch)P.cover*=1-.45*clamp(g,0,1);}
-    for(const h of this.herds){h.center();h.t-=dt;let D=hyp(h.cx-P.x,h.cz-P.z);h.dist=D;if(h.t<0){if(h.mode==='flee'){const od=hyp(h.cx-h.home[0],h.cz-h.home[1]);if(od>140)h.home=[lerp(h.cx,h.home[0],.35),lerp(h.cz,h.home[1],.35)];h.mode=h.d.kind==='cat'?'prowl':'graze';h.t=rnd(20,50);for(const a of h.a)if(a.st!=='flee')this.pick(a);}else{this.newMode(h);}}
-      if(h.goal&&(h.mode==='travel'||h.mode==='rest')&&hyp(h.goal[0]-h.cx,h.goal[1]-h.cz)<(h.d.R||8)*.8+4){h.goal=null;if(h.mode==='travel'){h.mode='graze';h.t=rnd(30,80);}for(const a of h.a)this.pick(a);}}
+    for(const h of this.herds){h.center();h.t-=dt;let D=hyp(h.cx-P.x,h.cz-P.z);h.dist=D;if(h.t<0&&(h.perch||h.sky||h.d.burrow))h.t=rnd(40,90);if(h.t<0){if(h.mode==='flee'){const od=hyp(h.cx-h.home[0],h.cz-h.home[1]);if(od>140)h.home=[lerp(h.cx,h.home[0],.35),lerp(h.cz,h.home[1],.35)];h.mode=h.d.kind==='cat'?'prowl':'graze';h.t=rnd(20,50);for(const a of h.a)if(a.st!=='flee')this.pick(a);}else{this.newMode(h);}}
+      if(h.goal&&!h.perch&&(h.mode==='travel'||h.mode==='rest')&&hyp(h.goal[0]-h.cx,h.goal[1]-h.cz)<(h.d.R||8)*.8+4){h.goal=null;if(h.mode==='travel'){h.mode='graze';h.t=rnd(30,80);}for(const a of h.a)this.pick(a);}}
     this.huntUpdate(dt,P);
     for(const a of this.animals){a.dist=hyp(a.x-P.x,a.z-P.z);if((this.tk+a.id)%4===0)this.sense(a,P,dt*4);if(a.cd>0)a.cd-=dt;this.think(a,dt,P);this.move(a,dt,P);}}
-  think(a,dt,P){const d=a.d,h=a.herd;a.t-=dt;const st=a.st;
+  // suricati: in piedi attorno alla tana, spariscono sotto terra e riemergono uno alla volta
+  dive(h,src){if(h.dv>0)return;h.dv=1;for(const a of h.a){a.set('dive',a===src?0:hyp(a.x-src.x,a.z-src.z)/6+rnd(0,.5));a.aw=1;}if(this.hooks.flee)this.hooks.flee(h);}
+  burrow(a,dt,P){const h=a.herd;a.wv=0;a.lookAt=null;if(a.sink===undefined)a.sink=0;if(a.st==='dive'){a.neck='low';a.nk=8;if(a.t<0){a.sink=Math.min(1,a.sink+dt*2.6);a.hid=a.sink>=1;if(a.hid&&h.a.every(b=>b.hid)){h.dv=0;a.set('under',0);for(const b of h.a)b.set('under',rnd(14,26)+R()*8);}}return;}
+    if(a.st==='under'){a.hid=true;a.aw=0;if(a.t<0){if(h.dist<a.d.fd*1.25)a.t=rnd(5,10);else{a.hid=false;a.set('rise',2);}}return;}
+    if(a.st==='rise'){a.sink=Math.max(0,a.sink-dt*1.1);a.neck='alert';if(a.sink<=0)a.set('scan',rnd(5,12));return;}
+    if(a.aw>=1){this.dive(h,a);return;}if(a.aw>.42){a.lookAt=P;a.neck='alert';a.nk=6;return;}a.lookW=Math.sin(this.t*.6+a.id*1.9)*1.1;a.neck=Math.sin(this.t*.23+a.id)>.75?'low':'alert';a.nk=3;if(a.t<0){a.set('scan',rnd(4,12));a.wth=a.th+rnd(-1.6,1.6);}}
+  think(a,dt,P){const d=a.d,h=a.herd;if(d.burrow){a.t-=dt;return this.burrow(a,dt,P);}if(a.air||a.st==='perched'||a.st==='takeoff')return thinkAir(this,a,dt,P);a.t-=dt;const st=a.st;
     if(st==='warn'||st==='charge'||st==='mock'||st==='stalk'||st==='chase'||st==='back'||st==='brake')return this.combat(a,dt,P);
     if(a.aw>.45&&this.danger(a,P,dt))return;
     if(d.kind==='croc'||d.kind==='seal')return this.amph(a,dt,P);
@@ -109,28 +117,28 @@ export class Sim{
     if(st==='stalk'){const q=a.prey;if(!q||q.herd.mode==='flee'){a.set('brake',2);return;}const D=hyp(q.x-a.x,q.z-a.z);a.wth=Math.atan2(q.z-a.z,q.x-a.x);a.lookAt=q;a.neck='low';a.crW=.75;a.wv=d.walk*(D>40?.95:.62);if(D<d.hunt||a.t<0){a.crW=0;a.set('chase',rnd(7,11));this.alarmHerd(q.herd,q,a.x,a.z,'hunt');q.fl=16;if(this.hooks.hunt)this.hooks.hunt(a,q);}return;}
     if(st==='chase'){const q=a.prey;a.lookAt=null;a.run=true;a.neck='run';const D=hyp(q.x-a.x,q.z-a.z);a.wth=Math.atan2(q.z+Math.sin(q.th)*2-a.z,q.x+Math.cos(q.th)*2-a.x);a.wv=d.run*(D<5?.86:1);if(D<6)q.herd.fa=q.th+(R()<.5?1:-1)*.02;if(a.t<0){a.prey=null;a.run=false;a.set('brake',5);a.wv=0;a.neck='low';this.hunt=null;this.nextHunt=rnd(120,260);}}}
   huntUpdate(dt,P){if(this.hunt){if(this.hunt.st!=='stalk'&&this.hunt.st!=='chase')this.hunt=null;return;}this.nextHunt-=dt;if(this.nextHunt>0)return;this.nextHunt=rnd(25,50);const c=this.animals.filter(a=>a.d.hunt&&!a.young&&this.day(a.d)>.35&&a.aw<.4&&a.dist<230&&!['warn','charge'].includes(a.st));if(!c.length)return;const a=c[(R()*c.length)|0];let b=null,m=95;for(const h of this.herds)if(a.d.prey&&a.d.prey.includes(h.d.id)&&h.mode!=='flee')for(const q of h.a){const D=hyp(q.x-a.x,q.z-a.z);if(D<m&&D>20){m=D;b=q;}}if(b){a.prey=b;a.wLie=0;a.set('stalk',45);this.hunt=a;}}
-  move(a,dt,P){const w=this.w,d=a.d,ps=a.pose;
+  move(a,dt,P){const w=this.w,d=a.d,ps=a.pose;if(a.air||a.per&&(a.st==='perched'||a.st==='takeoff'))return moveAir(this,a,dt,P);if(a.fk>0||ps.fly>0){a.fk=Math.max(0,a.fk-dt*2.2);a.wa=[1.1*(1-a.fk),-.7*(1-a.fk),0,0];ps.fly=Math.max(0,ps.fly-dt*4);ps.pitch=(a.sp.flyP||0)*smooth(0,1,ps.fly);ps.hopY=0;a.rl=(a.rl||0)*(1-Math.min(1,dt*6));}
     if(a.wLie&&a.v<.05){a.lie=Math.min(1,a.lie+dt/2.6);}else if(!a.wLie)a.lie=Math.max(0,a.lie-dt/(a.st==='flee'||a.st==='charge'?.8:2.2));
     let wv=a.lie>.25?0:a.wv,th=a.wth;
     // ostacoli e distanza tra individui
     if(wv>.05){const la=1.6+a.v*.55,br=a.sp.md.hw*a.sc+.25;let push=0;const cs=Math.cos(a.th),sn=Math.sin(a.th);if((this.tk+a.id)%2===0||a.v>3){a.ps=0;for(const o of w.near(a.x,a.z,la+3)){if(o.r<=0||o.soft&&a.sp.md.h>1.2)continue;const dx=o.x-a.x,dz=o.z-a.z,f=dx*cs+dz*sn,s=-dx*sn+dz*cs,rr=o.r+br;if(f>-.4&&f<la+o.r+a.L*.5&&Math.abs(s)<rr){a.ps+=(s>0?-1:1)*(1.25-.6*f/(la+o.r+a.L*.5));}}
-        const ax=a.x+cs*(la+a.L*.5),az=a.z+sn*(la+a.L*.5);if(d.kind!=='hippo'&&d.kind!=='seal'&&d.kind!=='croc'&&w.depth(ax,az)>.25&&a.st!=='drink'){const q=wrap(this.toDeep({x:a.x,z:a.z})+PI-a.th);a.ps+=clamp(q,-1.5,1.5);if(a.st!=='flee'&&a.st!=='go')a.wth=a.th+q;}
+        const ax=a.x+cs*(la+a.L*.5),az=a.z+sn*(la+a.L*.5);if(d.wade){const q0=w.depth(ax,az);if(q0>d.wade||q0<.02){const q=wrap(this.toDeep({x:a.x,z:a.z})+(q0>d.wade?PI:0)-a.th);a.ps+=clamp(q,-1.5,1.5);a.wth=a.th+q;}}else if(d.kind!=='hippo'&&d.kind!=='seal'&&d.kind!=='croc'&&w.depth(ax,az)>.25&&a.st!=='drink'){const q=wrap(this.toDeep({x:a.x,z:a.z})+PI-a.th);a.ps+=clamp(q,-1.5,1.5);if(a.st!=='flee'&&a.st!=='go')a.wth=a.th+q;}
         if(Math.max(Math.abs(ax),Math.abs(az))>HS-14)a.ps+=clamp(wrap(Math.atan2(-a.z,-a.x)-a.th),-1.5,1.5);}
       for(const b of a.herd.a)if(b!==a){const dx=a.x-b.x,dz=a.z-b.z,q=dx*dx+dz*dz,m=(a.L+b.L)*.38+(a.v>4?.8:0);if(q<m*m&&q>1e-4){const l=Math.sqrt(q);const k=(1-l/m);a.x+=dx/l*k*dt*1.4;a.z+=dz/l*k*dt*1.4;const s=-(-dx*sn+dz*cs);push+=(s>0?-1:1)*k*.7;}}
       th+=clamp((a.ps||0)+push,-1.7,1.7);}
     let da=wrap(th-a.th);const big=Math.sqrt(a.sp.hip*a.sc);const wm=Math.min((d.agile||1)*(a.v<.3?.95:1.9)/big,(d.agile||1)*6.5/Math.max(a.v,.6));const needTurn=Math.abs(da)>.06&&a.lie<.1;let yr=needTurn?clamp(da*2.4,-wm,wm):da*1.2;if(wv<.05&&a.v<.1&&Math.abs(da)<.12)yr=0;a.yr+=(yr-a.yr)*Math.min(1,dt*6);a.th=wrap(a.th+a.yr*dt);if(Math.abs(da)>1.1&&wv>0&&a.v<4)wv*=.55;
     const acc=(a.run?(d.acc||5.5):1.6),dec=a.run?6.5:2.6;a.v+=clamp(wv-a.v,-dec*dt,acc*dt);if(a.v<0)a.v=0;if(a.sl>.35&&a.v>1)a.v*=1-.25*dt*a.sl*4;
-    const nx=a.x+Math.cos(a.th)*a.v*dt,nz=a.z+Math.sin(a.th)*a.v*dt;let blocked=false;for(const o of w.near(nx,nz,2.5))if(o.r>.15&&!o.soft&&hyp(o.x-nx,o.z-nz)<o.r+.25){const l=hyp(nx-o.x,nz-o.z)||1;a.x=o.x+(nx-o.x)/l*(o.r+.26);a.z=o.z+(nz-o.z)/l*(o.r+.26);blocked=true;break;}if(!blocked){a.x=nx;a.z=nz;}
+    const nx=a.x+Math.cos(a.th)*a.v*dt,nz=a.z+Math.sin(a.th)*a.v*dt;let blocked=false;for(const o of w.near(nx,nz,2.5))if(o.r>.15&&!o.soft&&hyp(o.x-nx,o.z-nz)<o.r+.25){const l=hyp(nx-o.x,nz-o.z)||1;a.x=o.x+(nx-o.x)/l*(o.r+.26);a.z=o.z+(nz-o.z)/l*(o.r+.26);blocked=true;break;}if(!blocked){a.x=nx;a.z=nz;}if(Math.abs(a.x)>HS-9||Math.abs(a.z)>HS-9){a.x=clamp(a.x,9-HS,HS-9);a.z=clamp(a.z,9-HS,HS-9);if(a.st!=='flee')a.wth=Math.atan2(-a.z,-a.x)+rnd(-.5,.5);}
     // sguardo
     let lw=a.lookW||0;if(a.lookAt){lw=clamp(wrap(Math.atan2(a.lookAt.z-a.z,a.lookAt.x-a.x)-a.th),-1.35,1.35);}else if(a.st==='stand'||a.st==='scan')lw=Math.sin(this.t*.37+a.id*1.7)*.55;else if(a.st!=='scan')a.lookW=0;if(a.neck==='graze'||a.neck==='drink')lw*=.25;if(a.st==='flee')lw=0;ps.lookY+=(lw-ps.lookY)*(1-Math.exp(-dt*(a.lookAt?4.5:1.6)));
     // aggiornamento della posa (meno frequente per gli animali lontani)
     a.lod=a.dist<(P.zoom>2.2?95:24)?0:a.dist<(P.zoom>2.2?230:75)?1:2;const ev=a.dist<70||P.zoom>2?1:a.dist<160?2:4;a.acD=(a.acD||0)+dt;a.frame++;if(a.frame%ev)return;const T=a.acD;a.acD=0;
     const hl=(a.sp.xf-a.sp.xh)*.5*a.sc,cs=Math.cos(a.th),sn=Math.sin(a.th);let hf=w.height(a.x+cs*hl,a.z+sn*hl),hh=w.height(a.x-cs*hl,a.z-sn*hl);a.gy=w.height(a.x,a.z);let sl=Math.atan2(hf-hh,2*hl),y=(hf+hh)/2;
     if(d.kind==='hippo'||d.kind==='croc'||d.kind==='seal'){const dp=w.wl-y,fl=a.sp.md.h*a.sc*(d.kind==='hippo'?.80:d.kind==='croc'?.70:.66);if(dp>fl*.5){const sub=.10*Math.sin((a.hp||0)*.22+a.id)+(Math.sin((a.hp||0)*.13+a.id*2)>.86?-.32:0);y=Math.max(y,w.wl-fl+sub*a.sc);sl*=.2;}}else if(w.wl-y>.7*a.sp.hip*a.sc){y=w.wl-.7*a.sp.hip*a.sc;sl*=.3;}
-    a.sl+=(sl-a.sl)*Math.min(1,T*7);a.y+=(y-a.y)*Math.min(1,T*(8+a.v));if(Math.abs(a.y-y)>1.2)a.y=y;ps.slope=a.sl/ (1);a.gn=w.normal(a.x,a.z,1.8);
+    if(a.sink)y-=a.sink*a.sp.md.h*a.sc*3.1;a.sl+=(sl-a.sl)*Math.min(1,T*7);a.y+=(y-a.y)*Math.min(1,T*(8+a.v));if(Math.abs(a.y-y)>1.2)a.y=y;ps.slope=a.sl/ (1);a.gn=w.normal(a.x,a.z,1.8);
     if(a.dist<90||P.zoom>2)for(let i=0;i<4;i++){const L=a.sp.legs[i];if(!L)continue;const lx=L.x0*a.sc,lz=L.zf*a.sc;const hx=w.height(a.x+cs*lx-sn*lz,a.z+sn*lx+cs*lz);ps.fy[i]+=(clamp((hx-a.y)/a.sc,-.35,.35)*(1-a.lie)-ps.fy[i])*Math.min(1,T*9);}
     ps.lie=a.lie;const kk=a.lie>0&&a.lie<1&&d.kind!=='cat'?Math.sin(PI*Math.min(1,a.lie*1.25))*.9:0;ps.kneel=kk;ps.crouch+=((a.crW||0)-ps.crouch)*Math.min(1,T*2);if(a.st!=='stalk')a.crW=0;ps.setNeck(a.lie>.4&&a.neck!=='alert'?'lie':a.neck,a.nk,T);ps.bend+=(clamp(a.yr*.42,-.42,.42)-ps.bend)*Math.min(1,T*4);ps.flap+=((a.flap||0)-ps.flap)*Math.min(1,T*3);if(a.st!=='warn'&&a.st!=='mock'&&a.st!=='brake')a.flap=0;
-    const tu=d.tailUp&&(a.st==='flee'||a.st==='charge')?d.tailUp:0;ps.tailUp+=(tu-ps.tailUp)*Math.min(1,T*4);if(a.sp.trunk.length){const wu=a.neck==='browse'?.9:a.st==='warn'?.5:a.neck==='graze'?-.25+.6*Math.max(0,Math.sin(this.t*.6+a.id)):0;ps.trunkUp+=(wu-ps.trunkUp)*Math.min(1,T*1.6);}
+    const tu=d.tailUp&&(a.st==='flee'||a.st==='charge')?d.tailUp:0;ps.tailUp+=(tu-ps.tailUp)*Math.min(1,T*4);if(a.sp.trunk.length){const wu=a.neck==='browse'?.9:a.st==='warn'?.5:a.neck==='graze'||a.neck==='drink'?(()=>{const c=(this.t/(a.neck==='drink'?9:6.5)+a.id*.37)%1;return c<.45?.10+.12*Math.sin(this.t*3.1+a.id):c<.60?lerp(.1,-1,(c-.45)/.15):c<.82?-1:lerp(-1,.1,(c-.82)/.18);})():0;ps.trunkUp+=(wu-ps.trunkUp)*Math.min(1,T*3.2);}
     ps.splay=(a.neck==='drink'||a.neck==='graze')&&d.splay?(ps.splay||0)+(d.splay-(ps.splay||0))*Math.min(1,T):(ps.splay||0)*(1-Math.min(1,T*2));
     ps.step(T,a.v/a.sc,a.yr,a.pronk);a.shd+=(w.shade(a.x,a.z)-a.shd)*Math.min(1,T*3);{const z=w.zoneAt(a.x,a.z,3);a.zn=a.zn===undefined?z:a.zn+(z-a.zn)*Math.min(1,T*2);}a.dirty=true;}
 }

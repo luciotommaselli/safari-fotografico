@@ -6,10 +6,15 @@ Simulatore di safari in 3D: savana, giungla, deserto e artico, in jeep o a piedi
 
 Sul telefono, dal menu di Chrome, scegli **Installa app** per averlo a schermo intero come le altre app.
 
+## Animali
+
+66 specie: 35 in savana, 14 in giungla, 18 nel deserto e 10 nell'artico (alcune vivono in più ambienti). Tra queste 19 uccelli, quasi tutti anche in volo.
+
 ## Crediti
 
-- Foto degli animali: [iNaturalist](https://www.inaturalist.org), solo immagini con licenza CC0.
+- Foto degli animali: [iNaturalist](https://www.inaturalist.org), solo immagini con licenza CC0 o di pubblico dominio. I corpi in 3D sono ricavati da queste foto.
+- Le ali aperte sono disegnate penna per penna con la livrea di ogni specie.
 - Terreni, cieli e vegetazione: [Poly Haven](https://polyhaven.com), licenza CC0.
-- Sambar, cuon, orso labiato e pantera nera sono ricostruzioni 3D ricavate da specie simili.
+- Sambar, cuon, orso labiato e pantera nera sono ricostruzioni ricavate da specie simili. Pulcinella, antilope nera e antilope d'acqua uniscono due foto della stessa specie. La pernice bianca ha la livrea invernale ricolorata.
 
 Gioco per uso personale, senza scopi commerciali.

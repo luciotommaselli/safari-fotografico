@@ -35,7 +35,7 @@ function shapes(g){const cell=(i,f)=>{g.save();g.translate((i%4+.5)*C,(Math.floo
   cell(11,()=>{for(const[x,y]of[[-.66,.38],[-.26,.74],[.20,.78],[.60,.44]]){ln(.17,[0,-.36],[x,y]);el(x*1.12,y*1.12,.05,.08);}el(0,-.46,.26,.36);});
   cell(12,()=>{for(const[a,b]of[[.46,.14],[.38,.16],[.28,.16]]){g.globalAlpha=b;el(0,0,a,1.12);}g.globalAlpha=.75;mir(()=>{ln(.11,[-.52,.10],[-.86,-.22],[-.92,-.52]);ln(.07,[-.60,.24],[-.96,-.02]);ln(.07,[-.50,-.10],[-.76,-.56]);});});
   cell(13,()=>{mir(()=>{g.beginPath();g.moveTo(-.12,.90);g.bezierCurveTo(-.92,.82,-1.02,-.10,-.58,-.46);g.bezierCurveTo(-.42,-.36,-.20,.10,-.12,.90);g.fill();el(-.50,-.80,.13,.17,10);});});
-  cell(14,()=>cat(true));cell(15,()=>{g.lineWidth=.16;g.beginPath();for(let i=0;i<=20;i++){const y=-1.1+i*.11,x=.12*Math.sin(i/20*TAU);i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();});}
+  cell(14,()=>cat(true));cell(15,()=>{el(0,-.30,.42,.40);el(-.10,-.56,.30,.26);for(const[x0,y0,x1,y1]of[[-.26,.02,-.42,.72],[-.06,.08,-.12,.94],[.14,.06,.18,.92],[.32,-.02,.46,.70]])ln(.17,[x0,y0],[x1,y1]);ln(.18,[-.36,-.30],[-.82,.02]);});}
 function atlas(){if(ATL)return ATL;const n=C*4,k=document.createElement('canvas');k.width=k.height=n;const g=k.getContext('2d',{willReadFrequently:true});shapes(g);const im=g.getImageData(0,0,n,n),s=im.data,m=new Float32Array(n*n);for(let i=0;i<n*n;i++)m[i]=s[i*4+3]/255;
   const b=(a)=>{const o=new Float32Array(n*n);for(let y=1;y<n-1;y++)for(let x=1;x<n-1;x++){const i=y*n+x;o[i]=(a[i]*4+(a[i-1]+a[i+1]+a[i-n]+a[i+n])*2+a[i-n-1]+a[i-n+1]+a[i+n-1]+a[i+n+1])/16;}return o;};const q=b(b(m));
   const d=new Uint8Array(n*n*4);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,g2=(a,c)=>q[clamp(c,0,n-1)*n+clamp(a,0,n-1)];const em=g2(x+3,y+3)-g2(x-3,y-3),v=q[i];const sh=.5-.36*v+em*.30;const al=Math.min(1,v+Math.abs(em)*.9);d[i*4]=clamp(sh,0,1)*255;d[i*4+1]=v*255;d[i*4+2]=0;d[i*4+3]=al*255;}
@@ -45,7 +45,7 @@ export function printIcon(type,color='#fff',px=96){const k=type+color+px;if(ICO[
 // ---------------------------------------------------------------- piste
 const AGE=m=>m<10?['freschissime','pochi minuti fa']:m<45?['fresche','meno di un’ora fa']:m<150?['di qualche ora fa','qualche ora fa']:['vecchie','ieri o prima'];
 export class Tracks{
-  constructor(w,sim){this.w=w;this.sim=sim;this.list=[];this.near=null;this.follow=null;this.t=0;this.rt=0;this.nt=0;this.n=0;this.ng=0;for(const h of sim.herds){const T=TRK[h.d.id];if(T&&h.a.length)this.add(h,T);}}
+  constructor(w,sim){this.w=w;this.sim=sim;this.list=[];this.near=null;this.follow=null;this.t=0;this.rt=0;this.nt=0;this.n=0;this.ng=0;for(const h of sim.herds){const T=TRK[h.d.id];if(T&&!h.sky&&!h.perch&&h.a.length)this.add(h,T);}}
   add(h,T){const a=h.a[0],s=a.sp,sc=h.d.sc||1;const drag=T[0]===12;const step=drag?T[1]*.72:clamp(s.hip*sc*.92,.40,1.45);const lat=drag?0:clamp(Math.abs((s.legs[0]||{zf:.1}).zf)*sc*.75,.05,.42);const sz=T[1]<.10?Math.max(.17,T[1]*2.1):T[1]<.2?T[1]*1.8:T[1]*1.28;
     const o={h,d:h.d,type:T[0],len:T[1],txt:T[2],step,lat,sz,lines:[]};const amph=h.d.kind==='seal'||h.d.kind==='croc'||h.d.kind==='hippo';const L=amph?(h.d.kind==='hippo'?130:26):clamp((h.d.roam||110)*1.0,110,230);
     o.lines.push({a,p:this.past(a,o,L)});const k=Math.min(h.a.length-1,2);for(let i=1;i<=k;i++)o.lines.push({a:h.a[i],p:this.past(h.a[i],o,amph?22:46)});this.list.push(o);}
