@@ -137,7 +137,7 @@ export class Pose{
       if(G.fore){const rho=G.rho*.35*(1-fx)-kap*fx;const re=l[1]+l[2]*cos(rho),im=l[2]*sin(rho),d2=Math.hypot(re,im),om=Math.atan2(im,re);D=clamp(D,Math.abs(l[0]-d2)*1.02+.001,(l[0]+d2)*.9995);const A=Math.acos(clamp((l[0]*l[0]+D*D-d2*d2)/(2*l[0]*D),-1,1));a0=th-A;const ex=l[0]*cos(a0),ey=l[0]*sin(a0);const ef=Math.atan2(sin(th)*D-ey,cos(th)*D-ex);a1=ef-om;a2=a1+rho;}
       else{D=clamp(D,Math.abs(G.L-l[1])*1.02+.001,(G.L+l[1])*.9995);const A=Math.acos(clamp((G.L*G.L+D*D-l[1]*l[1])/(2*G.L*D),-1,1));const f1=th-G.sg*A;const vx=G.L*cos(f1),vy=G.L*sin(f1);a1=Math.atan2(sin(th)*D-vy,cos(th)*D-vx);a0=f1-G.psi;a2=a0+G.del;}
       if(c.flip){const w=c.flip*act*sin(TAU*(ph-off[li]));a0=a[0]+pit+w;a1=a[1]+pit+w*1.15;a2=a[2]+pit+w*1.3;a3=a[3]+pit+w*1.4;}
-      else if(L>0){const P=G.fore?(c.cat?LIE.cf:LIE.uf):(c.cat?LIE.ch:LIE.uh);const k=smooth(0,1,L);a0+=wrapPI(P[0]*D2R-a0)*k;a1+=wrapPI(P[1]*D2R-a1)*k;a2+=wrapPI(P[2]*D2R-a2)*k;a3+=wrapPI(P[3]*D2R-a3)*k;}
+      else if(L>0){const P=c.lieL&&c.lieL[G.fore?'f':'h']||(G.fore?(c.cat?LIE.cf:LIE.uf):(c.cat?LIE.ch:LIE.uh));const k=smooth(0,1,L);a0+=wrapPI(P[0]*D2R-a0)*k;a1+=wrapPI(P[1]*D2R-a1)*k;a2+=wrapPI(P[2]*D2R-a2)*k;a3+=wrapPI(P[3]*D2R-a3)*k;}
       if(this.fly>0){const Q=s.flyLeg,k=smooth(0,1,this.fly);a0+=wrapPI(Q[0]-a0)*k;a1+=wrapPI(Q[1]-a1)*k;a2+=wrapPI(Q[2]-a2)*k;a3+=wrapPI(Q[3]-a3)*k;}
       if(kn>0&&G.fore){const k=smooth(0,1,kn);a0+=wrapPI(-112*D2R-a0)*k;a1+=wrapPI(-72*D2R-a1)*k;a2+=wrapPI(-172*D2R-a2)*k;a3+=wrapPI(-150*D2R-a3)*k;}
       const eta=G.s*(L*(c.cat?.10:.16)+(this.splay||0)*(G.fore?1:0));const ce=cos(eta),se=sin(eta);let o=so;const an=[a0,a1,a2,a3];
@@ -150,8 +150,8 @@ function dyOff(G,P){return (P.sx?P.sx[G.fore?0:1]*P.s.hip:0);}
 export const ANIMAL_VS=`
 layout(location=0) in vec3 a_p;layout(location=1) in vec2 a_uv;layout(location=2) in vec3 a_n;layout(location=3) in float a_ao;layout(location=4) in uvec4 a_b;layout(location=5) in vec4 a_w;layout(location=6) in vec2 a_fuv;layout(location=7) in float a_fw;layout(location=8) in vec3 a_fd;layout(location=9) in float a_fl;
 uniform vec4 u_bone[132];uniform mat4 u_vp;uniform vec4 u_pos;uniform float u_yaw,u_q;uniform vec4 u_sh;uniform vec2 u_rl;
-out vec2 v_uv;out vec3 v_n,v_wp;out float v_ao;out vec3 v_lp,v_f,v_tx,v_ty;out vec4 v_fd;
+out vec2 v_uv;out vec3 v_n,v_wp;out float v_ao;out vec3 v_lp,v_f,v_tx,v_ty,v_rd;out vec4 v_fd;
 void main(){float fl=min(a_fl*.20,.020+a_fl*.060);vec3 q=a_p*u_q+(a_n*(u_sh.x*.62)+a_fd*(u_sh.x*u_sh.x*.95))*fl;vec4 p=vec4(q,1.);vec3 P=vec3(0.),N=vec3(0.),T=vec3(0.),B=vec3(0.),D=vec3(0.);
  for(int i=0;i<4;i++){float w=a_w[i];if(w>0.){int k=int(a_b[i])*3;vec4 r0=u_bone[k],r1=u_bone[k+1],r2=u_bone[k+2];P+=w*vec3(dot(r0,p),dot(r1,p),dot(r2,p));N+=w*vec3(dot(r0.xyz,a_n),dot(r1.xyz,a_n),dot(r2.xyz,a_n));T+=w*vec3(r0.x,r1.x,r2.x);B+=w*vec3(r0.y,r1.y,r2.y);D+=w*vec3(dot(r0.xyz,a_fd),dot(r1.xyz,a_fd),dot(r2.xyz,a_fd));}}
  if(u_rl.x!=0.){float cr=cos(u_rl.x),sr=sin(u_rl.x);mat3 Q=mat3(1.,0.,0.,0.,cr,sr,0.,-sr,cr);P.y-=u_rl.y;P=Q*P;P.y+=u_rl.y;N=Q*N;T=Q*T;B=Q*B;D=Q*D;}
- float c=cos(u_yaw),s=sin(u_yaw);P*=u_pos.w;mat3 Y=mat3(c,0.,s,0.,1.,0.,-s,0.,c);vec3 W=Y*P+u_pos.xyz;W.xz+=u_sh.yz*(u_sh.x*u_sh.x*fl*6.);v_n=Y*N;v_tx=Y*T;v_ty=Y*B;v_fd=vec4(Y*D,fl);v_wp=W;v_uv=a_uv;v_ao=a_ao;v_lp=a_p;v_f=vec3(a_fuv,a_fw);gl_Position=u_vp*vec4(W,1.);}`;
+ float c=cos(u_yaw),s=sin(u_yaw);P*=u_pos.w;mat3 Y=mat3(c,0.,s,0.,1.,0.,-s,0.,c);vec3 W=Y*P+u_pos.xyz;W.xz+=u_sh.yz*(u_sh.x*u_sh.x*fl*6.);v_n=Y*N;v_tx=Y*T;v_ty=Y*B;v_fd=vec4(Y*D,fl);v_wp=W;v_uv=a_uv;v_ao=a_ao;v_lp=a_p;v_rd=a_fd;v_f=vec3(a_fuv,a_fw);gl_Position=u_vp*vec4(W,1.);}`;

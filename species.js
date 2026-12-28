@@ -64,13 +64,13 @@ export const RIG={
  reindeer:{neck:{a:[34,-22],r:[10,-14],g:-60,m:-48},flex:.07,swish:.2},
  hippo:{...big,neck:{n:[-4,-54],a:[8,-34],g:-62,m:-22},gaits:['walk','trot','trot'],swish:.4},
  warthog:{neck:{n:[2,-44],a:[12,-28],r:[8,-22],g:-56,m:-24},flex:.07,swish:.5,strideK:.95},
- polarbear:{liePitch:-.07,lieH:-.01,neck:{n:[-4,-30],a:[16,-14],r:[6,-14],m:-36,d:-45},gaits:['walk','amble','gallop'],cat:1,toe:.6,kap:48,lift:.10,flex:.12,nod:.05,swish:0},
+ polarbear:{lieH:-.055,lieL:{h:[-148,-160,-174,-178]},ff:1.7,neck:{n:[-4,-30],a:[16,-14],r:[6,-14],m:-36,d:-45},gaits:['walk','amble','gallop'],cat:1,toe:.6,kap:48,lift:.10,flex:.12,nod:.05,swish:0},
  ostrich:{gaits:['birdwalk','birdrun','birdrun'],fr1:.7,neck:{g:-40,m:-70,r:[78,-12]},nod:.05,bob:.02,lift:.22,kap:30,toe:1,swish:.1,hx:.10},
  peacock:{gaits:['birdwalk','birdrun','birdrun'],neck:{g:-50,m:-50},nod:.10,bob:.015,lift:.2,swish:.1,hx:.05},
 };
 
 // correzione del colore: le foto originali hanno luci diverse (sole, fango, bilanciamento)
-export const COR={polarbear:[1.0,.965,.915,.42],tiger:[.86,.76,.68,1.0],gaur:[.47,.41,.38,1.05],sambar:[.70,.69,.66,.66],chital:[.60,.53,.455,1.02],sable:[.44,.39,.36,.85],waterbuck:[.66,.59,.52,.72],vervet:[.92,.89,.85,.74],groundhornbill:[.86,.86,.86,.85],vulture:[1.0,.95,.88,.72],marabou:[.92,.90,.88,.75],secretary:[.95,.94,.93,.85],mtzebra:[.98,.98,.95,.30],kori:[.82,.80,.77,.95],muntjac:[.66,.575,.49,.92],leopard:[.90,.80,.64,1.12],bateared:[.74,.73,.71,.42],brownhyena:[.60,.50,.40,.70],meerkat:[1.0,.93,.80,.90],gull:[.90,.91,.93,.85],elephant:[.95,.87,.78,.34],rhino:[.60,.545,.47,.34],cheetah:[.95,.88,.78,1.05],hippo:[.66,.57,.55,.60],blackrhino:[.78,.73,.67,.42],buffalo:[.98,.93,.90,.60],gnu:[.82,.78,.73,.85],arcticfox:[1,.985,.955,.30],springbok:[.98,.92,.86,.90],walrus:[.98,.94,.92,.72],hyena:[.95,.91,.85,.95]};
+export const COR={polarbear:[1.10,1.085,1.06,.62],tiger:[.86,.76,.68,1.0],gaur:[.47,.41,.38,1.05],sambar:[.70,.69,.66,.66],chital:[.60,.53,.455,1.02],sable:[.44,.39,.36,.85],waterbuck:[.66,.59,.52,.72],vervet:[.92,.89,.85,.74],groundhornbill:[.86,.86,.86,.85],vulture:[1.0,.95,.88,.72],marabou:[.92,.90,.88,.75],secretary:[.95,.94,.93,.85],mtzebra:[.98,.98,.95,.30],kori:[.82,.80,.77,.95],muntjac:[.66,.575,.49,.92],leopard:[.90,.80,.64,1.12],bateared:[.74,.73,.71,.42],brownhyena:[.60,.50,.40,.70],meerkat:[1.0,.93,.80,.90],gull:[.90,.91,.93,.85],elephant:[.95,.87,.78,.34],rhino:[.60,.545,.47,.34],cheetah:[.95,.88,.78,1.05],hippo:[.66,.57,.55,.60],blackrhino:[.78,.73,.67,.42],buffalo:[.98,.93,.90,.60],gnu:[.82,.78,.73,.85],arcticfox:[1,.985,.955,.30],springbok:[.98,.92,.86,.90],walrus:[.98,.94,.92,.72],hyena:[.95,.91,.85,.95]};
 
 // pelle: [rilievo dalla foto, grana (cicli/m), forza della grana, lucentezza]
 export const SKIN={elephant:[3.6,4.2,.42,.05],asianele:[3.2,4.2,.40,.05],rhino:[3.4,4,.40,.05],blackrhino:[3.4,4,.40,.05],hippo:[2.6,4,.30,.32],walrus:[2.8,4,.34,.10],croc:[3.0,5,.22,.24],tortoise:[2.6,9,.22,.14],warthog:[2.2,6,.26,.03],buffalo:[1.7,6,.16,.05],gaur:[1.2,6,.12,.09],seal:[1.0,8,.10,.42],peacock:[1.6,10,.05,.12],guineafowl:[1.2,10,.05,.05],tiger:[.7,6,.08,0],vulturefly:[1.4,8,.08,.02]};
