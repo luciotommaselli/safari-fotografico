@@ -2,6 +2,7 @@
 import {gl,Prog,M4,texFrom,texData,loadImage,vbo,attr,clamp,lerp,smooth,rng} from './gl.js';
 import {ANIMAL_VS,HAIR_VS} from './rig.js';
 import {drawWings,drawTwigs} from './fly.js';
+const TB=t=>'t_'+t.split('#')[0];
 export const S=900,N=240,CE=S/N,HS=S/2;const D2R=Math.PI/180;
 export class Noise{
   constructor(seed){const r=rng(seed*7919+13);const a=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}
@@ -115,7 +116,7 @@ function programs(){
 function treeFS(cl){return COMMON+`in vec2 v_uv;${cl?'in vec2 v_m;':''}in vec3 v_wp,v_n;in float v_t,v_a;out vec4 o;uniform sampler2D u_t,u_splat${cl?',u_noise':''};uniform float u_a2c;uniform vec2 u_tsz;uniform vec3 u_tc;
   void main(){if(v_wp.y<u_clip)discard;vec4 t=texture(u_t,v_uv);vec2 dx=dFdx(v_uv)*u_tsz,dy=dFdy(v_uv)*u_tsz;float lod=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));float a=t.a*(1.+lod*.28);${cl?'float m=length(v_m)+(texture(u_noise,v_m*.13+v_t*3.).r-.5)*.9;a*=smoothstep(1.,.72,m);if(v_uv.y>.995||v_uv.x<.005||v_uv.x>.995||v_uv.y<.005)discard;':''}
    if(u_a2c>.5){a=(a-.45)/max(fwidth(a),.0001)+.5;if(a<.05)discard;}else if(a<.45)discard;
-   vec3 al=t.rgb*u_tc*(.72+.56*v_t)${cl?'':'*mix(1.,.38,smoothstep(.935,1.,v_uv.y))'};vec3 n=normalize(v_n);vec3 v=normalize(v_wp-u_eye);float nl=clamp(dot(n,u_sun)*.6+.4,0.,1.);float leaf=smoothstep(.0,.06,t.g-t.r*.98);float tr=pow(max(dot(v,u_sun),0.),5.)*leaf;
+   vec3 tc=u_tc.r>u_tc.g*1.25?mix(vec3(.62,.56,.50),u_tc,smoothstep(.0,.05,t.g-t.r*.97)):u_tc;vec3 al=t.rgb*tc*(.72+.56*v_t)${cl?'':'*mix(1.,.38,smoothstep(.935,1.,v_uv.y))'};vec3 n=normalize(v_n);vec3 v=normalize(v_wp-u_eye);float nl=clamp(dot(n,u_sun)*.6+.4,0.,1.);float leaf=smoothstep(.0,.06,t.g-t.r*.98);float tr=pow(max(dot(v,u_sun),0.),5.)*leaf;
    vec3 L=mix(u_ambG,u_ambS,n.y*.5+.5)*1.25+u_sunC*(nl*nl*1.05+tr*.55)+spot(v_wp)*.8;o=vec4(fog(tone(al*L*1.05),v_wp),clamp(a,0.,1.));}`;}
 function rockMesh(seed){const t=(1+Math.sqrt(5))/2;let v=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(a=>{const l=Math.hypot(...a);return a.map(x=>x/l);});let f=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
   const lv=[];for(let k=0;k<3;k++){const m=new Map(),nf=[];const mid=(a,b)=>{const q=a<b?a+'_'+b:b+'_'+a;if(m.has(q))return m.get(q);const p=[0,1,2].map(i=>(v[a][i]+v[b][i])/2),l=Math.hypot(...p);v.push(p.map(x=>x/l));m.set(q,v.length-1);return v.length-1;};for(const[a,b,c]of f){const x=mid(a,b),y=mid(b,c),z=mid(c,a);nf.push([a,x,z],[b,y,x],[c,z,y],[x,y,z]);}f=nf;lv.push(f);}
@@ -129,7 +130,7 @@ export class World{
   constructor(biome,time,opt={}){this.b=biome;this.tk=time;this.T={...TIMES[time],...(biome.times&&biome.times[time]||{})};this.q=opt.quality===undefined?1:opt.quality;this.noise=new Noise(biome.seed);this.R=rng(biome.seed*31+7);this.trees={};this.rocks=[[],[],[]];this.grid=new Map();this.roads=[];this.wl=biome.wl;this.nearKey='';this.wind=opt.wind||{a:.7,s:1};this.spot=null;this.time=0;}
   async load(on=()=>{}){
     if(!P.ter)programs();if(!INFO)INFO=await fetch('e/info.json').then(r=>r.json());const b=this.b,T=this.T;
-    const names=['sky_'+T.sky,...b.ground.map(g=>'g_'+g),...(b.grassTex?['grass_'+b.grassTex]:[]),'g_'+(b.rockTex||'rockd'),...b.treeTypes.map(t=>'t_'+t)];let k=0;const im={};
+    const names=['sky_'+T.sky,...b.ground.map(g=>'g_'+g),...(b.grassTex?['grass_'+b.grassTex]:[]),'g_'+(b.rockTex||'rockd'),...new Set(b.treeTypes.map(TB))];let k=0;const im={};
     await Promise.all(names.map(async n=>{im[n]=await img(n);on(++k/names.length*.6);}));this.im=im;
     this.buildHeight();on(.68);await tick();this.build();on(.8);await tick();this.splat();on(.92);await tick();
     this.tx={sky:texFrom(im['sky_'+T.sky],{repeat:true}),g:b.ground.map(g=>texFrom(im['g_'+g],{repeat:true,srgb:true})),rock:texFrom(im['g_'+(b.rockTex||'rockd')],{repeat:true,srgb:true})};gl.bindTexture(gl.TEXTURE_2D,this.tx.sky);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -144,7 +145,7 @@ export class World{
   *near(x,z,R){const a=Math.floor((x-R)/12),b=Math.floor((x+R)/12),c=Math.floor((z-R)/12),d=Math.floor((z+R)/12);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const l=this.grid.get((i+500)*1000+j+500);if(l)for(const o of l)yield o;}}
   free(x,z,r,road=3.2){if(Math.max(Math.abs(x),Math.abs(z))>HS-6)return false;if(this.height(x,z)<this.wl+.45)return false;if(road&&this.roadDist(x,z)<road+r*.6)return false;for(const o of this.near(x,z,r+4))if(Math.hypot(o.x-x,o.z-z)<(o.sp||o.r)+r)return false;return true;}
   roadDist(x,z){let m=1e9;for(const R of this.roads)for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz),0,1);m=Math.min(m,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz));}return m;}
-  tree(t,x,z,h,o={}){const asp=INFO['t_'+t];const e={t,x,z,h,y:this.height(x,z),f:this.R()<.5?-1:1,ti:this.R(),ph:this.R(),ws:o.ws||1,asp};(this.trees[t]||(this.trees[t]=[])).push(e);const big=h>4;e.o=this.add(x,z,o.r!==undefined?o.r:(big?h*.045+.12:h*.16),h,o.cover!==undefined?o.cover:(big?.35:h>1?.9:.4),{tree:e,sp:o.sp||(big?h*.42:h*.4),soft:!big});return e;}
+  tree(t,x,z,h,o={}){const asp=INFO[TB(t)];const e={t,x,z,h,y:this.height(x,z),f:this.R()<.5?-1:1,ti:this.R(),ph:this.R(),ws:o.ws||1,asp};(this.trees[t]||(this.trees[t]=[])).push(e);const big=h>4;e.o=this.add(x,z,o.r!==undefined?o.r:(big?h*.045+.12:h*.16),h,o.cover!==undefined?o.cover:(big?.35:h>1?.9:.4),{tree:e,sp:o.sp||(big?h*.42:h*.4),soft:!big});return e;}
   rock(x,z,s,sy=1,k,o={}){const y=this.height(x,z);k=k===undefined?Math.floor(this.R()*3):k;this.rocks[k].push([x,(o.y!==undefined?o.y:y-s*.22*sy),z,s,this.R()*6.28,sy,this.R(),0]);if(!o.ghost)this.add(x,z,s*.92,s*sy*.75,1,{sp:s,rock:1,top:y+s*sy*.55});}
   scatter(n,fn){const R=this.R;let c=0;for(let i=0;i<n*8&&c<n;i++){const x=(R()-.5)*S*.98,z=(R()-.5)*S*.98;if(fn(x,z,R))c++;}return c;}
   build(){const b=this.b;this.mounds=[];this.floes=[];this.roads=(b.roads||[]).map(r=>spline(r.p,r.loop));b.populate(this);
@@ -157,7 +158,7 @@ export class World{
       for(const s of[-.82,.82]){g.strokeStyle='rgb(90,0,0)';g.lineWidth=.55;g.beginPath();for(let i=0;i<R.length;i++){const a=R[Math.max(i-1,0)],b=R[Math.min(i+1,R.length-1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*s,nz=(b[0]-a[0])/l*s;i?g.lineTo(R[i][0]+nx,R[i][1]+nz):g.moveTo(R[i][0]+nx,R[i][1]+nz);}g.stroke();}}
     // ombre degli alberi proiettate con la loro sagoma
     const sd=this.sunDir(),el=Math.max(this.T.el,15)*D2R,L=1/Math.tan(el),sl=Math.hypot(sd[0],sd[2])||1,sx=-sd[0]/sl,sz=-sd[2]/sl;g.globalCompositeOperation='multiply';g.imageSmoothingEnabled=true;const night=this.tk==='notte';const dk=Math.round((night?.62:.16)*255);
-    for(const t in this.trees){const im=this.im['t_'+t],w=160,h=Math.round(w/INFO['t_'+t]);const s=document.createElement('canvas');s.width=w;s.height=h;const q=s.getContext('2d');q.drawImage(im,0,0,w,h);q.globalCompositeOperation='source-in';q.fillStyle=`rgb(255,${dk},255)`;q.fillRect(0,0,w,h);
+    for(const t in this.trees){const im=this.im[TB(t)],w=160,h=Math.round(w/INFO[TB(t)]);const s=document.createElement('canvas');s.width=w;s.height=h;const q=s.getContext('2d');q.drawImage(im,0,0,w,h);q.globalCompositeOperation='source-in';q.fillStyle=`rgb(255,${dk},255)`;q.fillRect(0,0,w,h);
       for(const e of this.trees[t]){const W=e.h*e.asp*e.ws,hl=e.h*L;const tr=[e.f*-sz*W/w,e.f*sx*W/w,-sx*hl/h,-sz*hl/h];g.save();g.transform(tr[0],tr[1],tr[2],tr[3],e.x+sx*hl-tr[0]*w/2,e.z+sz*hl-tr[1]*w/2);g.globalAlpha=e.h>4?1:.8;g.drawImage(s,0,0);g.restore();
         g.globalAlpha=.55;const rr=Math.max(e.h*.10,.35);const gd=g.createRadialGradient(e.x,e.z,0,e.x,e.z,rr*2.2);gd.addColorStop(0,`rgb(255,${dk+20},255)`);gd.addColorStop(1,'rgb(255,255,255)');g.fillStyle=gd;g.beginPath();g.arc(e.x,e.z,rr*2.2,0,7);g.fill();g.globalAlpha=1;}}
     for(const rr of this.rocks)for(const r of rr){if(r[1]<this.wl-.5&&this.b.ice)continue;const s=r[3],h=s*r[5]*.7*L;const x2=r[0]+sx*h,z2=r[2]+sz*h;g.strokeStyle=`rgb(255,${dk+18},255)`;g.lineCap='round';g.globalAlpha=.85;g.lineWidth=s*1.55;g.beginPath();g.moveTo(r[0],r[2]);g.lineTo(lerp(r[0],x2,.75),lerp(r[2],z2,.75));g.stroke();g.globalAlpha=1;}
@@ -171,7 +172,7 @@ export class World{
     for(let cj=0;cj<N/C;cj++)for(let ci=0;ci<N/C;ci++){const D=new Float32Array(m*m*6);let mn=1e9,mx=-1e9,o=0;for(let j=0;j<m;j++)for(let i=0;i<m;i++){const I=ci*C+i,J=cj*C+j,h=H[J*w+I];mn=Math.min(mn,h);mx=Math.max(mx,h);const l=H[J*w+Math.max(I-1,0)],r=H[J*w+Math.min(I+1,N)],d=H[Math.max(J-1,0)*w+I],u=H[Math.min(J+1,N)*w+I];const nx=(l-r)/(2*CE),nz=(d-u)/(2*CE),k=1/Math.hypot(nx,1,nz);D[o++]=I*CE-HS;D[o++]=h;D[o++]=J*CE-HS;D[o++]=nx*k;D[o++]=k;D[o++]=nz*k;}
       const vao=gl.createVertexArray();gl.bindVertexArray(vao);vbo(D);attr(0,3,gl.FLOAT,false,24,0);attr(1,3,gl.FLOAT,false,24,12);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);const x0=ci*C*CE-HS,z0=cj*C*CE-HS;this.chunks.push({vao,n:ix.length,c:[x0+C*CE/2,(mn+mx)/2,z0+C*CE/2],r:Math.hypot(C*CE*.71,(mx-mn)/2)});}
     // alberi
-    this.tv={};for(const t in this.trees){const l=this.trees[t],A=new Float32Array(l.length*8);l.forEach((e,i)=>A.set([e.x,e.y,e.z,e.h,e.f,e.ti,e.ph,e.ws],i*8));const vao=gl.createVertexArray();gl.bindVertexArray(vao);vbo(A);attr(0,4,gl.FLOAT,false,32,0,1);attr(1,4,gl.FLOAT,false,32,16,1);const im=this.im['t_'+t];const o={vao,n:l.length,tex:texFrom(im,{srgb:true}),sz:[im.width,im.height],asp:INFO['t_'+t]};
+    this.tv={};for(const t in this.trees){const l=this.trees[t],A=new Float32Array(l.length*8);l.forEach((e,i)=>A.set([e.x,e.y,e.z,e.h,e.f,e.ti,e.ph,e.ws],i*8));const vao=gl.createVertexArray();gl.bindVertexArray(vao);vbo(A);attr(0,4,gl.FLOAT,false,32,0,1);attr(1,4,gl.FLOAT,false,32,16,1);const im=this.im[TB(t)];const o={vao,n:l.length,tex:texFrom(im,{srgb:true}),sz:[im.width,im.height],asp:INFO[TB(t)]};
       if(l.some(e=>e.h>2.4))o.top=crown(im);
       if(!t.startsWith('quiver')&&l.some(e=>e.h>3.5)){o.pts=canopy(im);o.cvao=gl.createVertexArray();gl.bindVertexArray(o.cvao);o.cb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,o.cb);attr(0,4,gl.FLOAT,false,48,0,1);attr(1,4,gl.FLOAT,false,48,16,1);attr(2,4,gl.FLOAT,false,48,32,1);o.cn=0;}this.tv[t]=o;}
     // rocce

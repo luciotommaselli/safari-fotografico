@@ -1,6 +1,6 @@
 // Service worker: rende il safari installabile e giocabile anche senza rete.
 // Prima prova la rete, poi usa la copia salvata: un ambiente già aperto una volta funziona offline.
-const CACHE = 'safari-1759f6edf8';
+const CACHE = 'safari-6840bd6168';
 const FILES = [
   "./",
   "./index.html",
@@ -10,8 +10,10 @@ const FILES = [
   "./ai.js",
   "./audio.js",
   "./biomes.js",
+  "./biomes2.js",
   "./fauna.js",
   "./fauna2.js",
+  "./fauna3.js",
   "./fly.js",
   "./gl.js",
   "./jeep.js",
@@ -22,6 +24,7 @@ const FILES = [
   "./world.js",
   "./e/info.json",
   "./h/artico.jpg",
+  "./h/bosco.jpg",
   "./h/deserto.jpg",
   "./h/giungla.jpg",
   "./h/savana.jpg"

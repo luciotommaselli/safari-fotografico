@@ -1,8 +1,8 @@
 // Ambienti: forma del terreno, vegetazione, colori, strade, acqua.
 import {clamp,lerp,smooth} from './gl.js';
 const hyp=Math.hypot;
-const pond=(x,z,c,n)=>{const a=Math.atan2(z-c[1],x-c[0]);return hyp(x-c[0],z-c[1])/(c[2]*(1+.22*n.n(Math.cos(a)*1.3+c[0],Math.sin(a)*1.3+c[1])+.1*n.n(Math.cos(a)*3+7,Math.sin(a)*3)));};
-const rim=(x,z,a,b)=>smooth(a,b,Math.max(Math.abs(x),Math.abs(z),hyp(x,z)*.93));
+export const pond=(x,z,c,n)=>{const a=Math.atan2(z-c[1],x-c[0]);return hyp(x-c[0],z-c[1])/(c[2]*(1+.22*n.n(Math.cos(a)*1.3+c[0],Math.sin(a)*1.3+c[1])+.1*n.n(Math.cos(a)*3+7,Math.sin(a)*3)));};
+export const rim=(x,z,a,b)=>smooth(a,b,Math.max(Math.abs(x),Math.abs(z),hyp(x,z)*.93));
 export const BIOMES={
 savana:{id:'savana',alb:.70,name:'Savana',place:'Parco Kruger, Sudafrica',seed:11,wl:0,ground:['withered','sparse','gsand','mud'],tileS:[3.6,4.2,3.4,2.8],colA:[.50,.455,.385],colB:[.60,.62,.46],grassTex:'gold',gh:[.38,.88],g1:[.78,.70,.58],g2:[.56,.66,.42],grassC:[.27,.205,.115],gb:[.15,.112,.066],bump:.05,
   treeTypes:['acacia','marula','bushA','bushB','bushD','dryA','dryB','small'],treeC:{acacia:[.68,.70,.52],marula:[.74,.74,.58],bushA:[1.05,1.02,.72],bushB:[1.05,1.02,.72],bushD:[.95,.86,.68],dryA:[.9,.78,.54],dryB:[.9,.78,.54],small:[.8,.8,.6]},rockC:[.47,.42,.365],
