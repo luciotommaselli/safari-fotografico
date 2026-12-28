@@ -61,6 +61,7 @@ export const RIG={
  oryx:{neck:{n:[26,-48],a:[46,-34],r:[24,-34],g:-66,m:-54},flex:.07},
  chital:{...ant,neck:{n:[38,-30],a:[60,-16],r:[32,-14],g:-60,m:-56}},
  gaur:{shn:.3,neck:{n:[10,-40],a:[28,-22],r:[8,-30],g:-60,m:-42},toe:.8,flex:.05,lift:.09},
+ caribou:{neck:{a:[34,-22],r:[10,-14],g:-60,m:-48},flex:.07,swish:.2},
  reindeer:{neck:{a:[34,-22],r:[10,-14],g:-60,m:-48},flex:.07,swish:.2},
  hippo:{...big,neck:{n:[-4,-54],a:[8,-34],g:-62,m:-22},gaits:['walk','trot','trot'],swish:.4},
  warthog:{neck:{n:[2,-44],a:[12,-28],r:[8,-22],g:-56,m:-24},flex:.07,swish:.5,strideK:.95},
@@ -81,17 +82,27 @@ export const RIG={
  capercaillie:{gaits:['birdwalk','birdrun','birdrun'],fly:{n:[14,-4],str:1},neck:{g:-54,m:-50,a:[86,0],r:[50,0]},nod:.10,bob:.02,lift:.2,kap:30,toe:1,swish:.1,hx:.0},
  eagleowl:{gaits:['birdwalk','birdrun','birdrun'],fly:{n:[26,-4]},neck:{g:-20,m:10,a:[92,0]},nod:.03,bob:.04,lift:.18,kap:26,toe:1,swish:.1,hx:.0},
  raven:{gaits:['birdwalk','birdrun','birdrun'],fly:{n:[16,-2]},neck:{g:-50,m:-40,a:[76,0],r:[40,-4]},nod:.06,bob:.04,lift:.2,kap:30,toe:1,swish:.1,hx:.0},
+ muskox:{neck:{n:[-14,-50],a:[2,-40],r:[-6,-44],g:-52,m:-36},flex:.05,swish:.2,strideK:.86,toe:.5,lift:.12},
+ moose:{...ant,neck:{n:[-4,-20],a:[16,-10],r:[4,-14],g:-66,m:-34},flex:.05,swish:.1,strideK:1.02},
+ wolverine:{cat:1,gaits:['walk','trot','gallop'],flex:.26,toe:.8,kap:44,lift:.16,nod:.05,swish:.35,strideK:.95,tailR:.35,tailC:.25,neck:{n:[-8,-24],a:[30,-8],r:[2,-14],g:-46,m:-36,d:-46}},
+ bighorn:{...ant,neck:{a:[50,-24],r:[28,-28],g:-60,m:-50,l:[4,-34]},strideK:.95},
+ dallsheep:{...ant,neck:{a:[50,-24],r:[28,-28],g:-60,m:-50,l:[4,-34]},strideK:.95},
+ snowyowl:{gaits:['birdwalk','birdrun','birdrun'],fly:{n:[26,-4]},neck:{g:-20,m:10,a:[92,0]},nod:.03,bob:.04,lift:.18,kap:26,toe:1,swish:.1,hx:.0},
+ snowgoose:{gaits:['birdwalk','birdrun','birdrun'],fly:{n:[6,-4],str:1},neck:{g:-64,m:-60,a:[84,0],r:[50,0]},nod:.07,bob:.03,lift:.2,kap:30,toe:1,swish:.1,hx:.0},
+ swan:{gaits:['birdwalk','birdrun','birdrun'],fly:{n:[4,-3],str:1},neck:{g:-70,m:-66,a:[84,0],r:[50,0]},nod:.04,bob:.02,lift:.2,kap:30,toe:1,swish:.1,hx:.0},
+ sandhillcrane:{gaits:['birdwalk','birdrun','birdrun'],fly:{n:[2,-3],str:1,leg:'trail'},neck:{n:[58,-24],g:-62,m:-50,a:[82,-8],r:[52,-8]},nod:.07,bob:.02,lift:.24,kap:34,toe:1,swish:.1,hx:.02},
+ groundsquirrel:{cat:1,gaits:['walk','gallop','gallop'],fr1:.35,flex:.24,toe:.5,kap:40,lift:.18,gbob:.16,nod:.05,swish:.25,strideK:.9,tailR:.35,neck:{n:[4,-12],a:[52,-6],r:[6,-12],g:-46,m:-24,d:-40,l:[20,-20],lie:[10,-14]}},
  goldeneagle:{gaits:['birdwalk','birdrun','birdrun'],fly:{n:[18,-6]},neck:{g:-40,m:10,a:[80,-4]},nod:.03,bob:.04,lift:.18,kap:26,toe:1,swish:.1,hx:.0},
  peacock:{gaits:['birdwalk','birdrun','birdrun'],neck:{g:-50,m:-50},nod:.10,bob:.015,lift:.2,swish:.1,hx:.05},
 };
 
 // correzione del colore: le foto originali hanno luci diverse (sole, fango, bilanciamento)
-export const COR={brownbear:[0.95,0.86,0.72,0.9],wolf:[0.58,0.56,0.54,0.85],wolfbk:[.9,.9,.9,.9],lynx:[0.62,0.555,0.47,0.85],eubison:[0.34,0.285,0.25,0.95],redfox:[0.68,0.455,0.29,0.95],reddeer:[0.6,0.485,0.38,0.85],hind:[0.62,0.495,0.385,0.85],roedeer:[0.56,0.41,0.295,0.85],wildboar:[0.36,0.32,0.28,1.0],hare:[0.62,0.53,0.42,0.9],squirrel:[0.74,0.6,0.49,0.9],capercaillie:[0.6,0.6,0.6,0.95],eagleowl:[0.68,0.61,0.52,0.9],raven:[0.34,0.35,0.38,1.0],goldeneagle:[0.74,0.69,0.63,0.9],polarbear:[1.10,1.085,1.06,.62],tiger:[.86,.76,.68,1.0],gaur:[.47,.41,.38,1.05],sambar:[.70,.69,.66,.66],chital:[.60,.53,.455,1.02],sable:[.44,.39,.36,.85],waterbuck:[.66,.59,.52,.72],vervet:[.92,.89,.85,.74],groundhornbill:[.86,.86,.86,.85],vulture:[1.0,.95,.88,.72],marabou:[.92,.90,.88,.75],secretary:[.95,.94,.93,.85],mtzebra:[.98,.98,.95,.30],kori:[.82,.80,.77,.95],muntjac:[.66,.575,.49,.92],leopard:[.90,.80,.64,1.12],bateared:[.74,.73,.71,.42],brownhyena:[.60,.50,.40,.70],meerkat:[1.0,.93,.80,.90],gull:[.90,.91,.93,.85],elephant:[.95,.87,.78,.34],rhino:[.60,.545,.47,.34],cheetah:[.95,.88,.78,1.05],hippo:[.66,.57,.55,.60],blackrhino:[.78,.73,.67,.42],buffalo:[.98,.93,.90,.60],gnu:[.82,.78,.73,.85],arcticfox:[1,.985,.955,.30],springbok:[.98,.92,.86,.90],walrus:[.98,.94,.92,.72],hyena:[.95,.91,.85,.95]};
+export const COR={caribou:[.70,.62,.55,.95],groundsquirrel:[.74,.68,.60,.9],sandhillcrane:[.80,.76,.70,.88],muskox:[.52,.47,.42,.95],moose:[.52,.44,.38,.95],wolverine:[.62,.56,.50,.95],bighorn:[.62,.54,.46,.92],dallsheep:[.80,.79,.77,.80],snowyowl:[.86,.86,.87,.85],snowgoose:[.88,.88,.88,.85],swan:[.88,.87,.86,.85],brownbear:[0.95,0.86,0.72,0.9],wolf:[0.58,0.56,0.54,0.85],wolfbk:[.9,.9,.9,.9],lynx:[0.62,0.555,0.47,0.85],eubison:[0.34,0.285,0.25,0.95],redfox:[0.68,0.455,0.29,0.95],reddeer:[0.6,0.485,0.38,0.85],hind:[0.62,0.495,0.385,0.85],roedeer:[0.56,0.41,0.295,0.85],wildboar:[0.36,0.32,0.28,1.0],hare:[0.62,0.53,0.42,0.9],squirrel:[0.74,0.6,0.49,0.9],capercaillie:[0.6,0.6,0.6,0.95],eagleowl:[0.68,0.61,0.52,0.9],raven:[0.34,0.35,0.38,1.0],goldeneagle:[0.74,0.69,0.63,0.9],polarbear:[1.10,1.085,1.06,.62],tiger:[.86,.76,.68,1.0],gaur:[.47,.41,.38,1.05],sambar:[.70,.69,.66,.66],chital:[.60,.53,.455,1.02],sable:[.44,.39,.36,.85],waterbuck:[.66,.59,.52,.72],vervet:[.92,.89,.85,.74],groundhornbill:[.86,.86,.86,.85],vulture:[1.0,.95,.88,.72],marabou:[.92,.90,.88,.75],secretary:[.95,.94,.93,.85],mtzebra:[.98,.98,.95,.30],kori:[.82,.80,.77,.95],muntjac:[.66,.575,.49,.92],leopard:[.90,.80,.64,1.12],bateared:[.74,.73,.71,.42],brownhyena:[.60,.50,.40,.70],meerkat:[1.0,.93,.80,.90],gull:[.90,.91,.93,.85],elephant:[.95,.87,.78,.34],rhino:[.60,.545,.47,.34],cheetah:[.95,.88,.78,1.05],hippo:[.66,.57,.55,.60],blackrhino:[.78,.73,.67,.42],buffalo:[.98,.93,.90,.60],gnu:[.82,.78,.73,.85],arcticfox:[1,.985,.955,.30],springbok:[.98,.92,.86,.90],walrus:[.98,.94,.92,.72],hyena:[.95,.91,.85,.95]};
 
 // pelle: [rilievo dalla foto, grana (cicli/m), forza della grana, lucentezza]
 export const SKIN={elephant:[3.6,4.2,.42,.05],asianele:[3.2,4.2,.40,.05],rhino:[3.4,4,.40,.05],blackrhino:[3.4,4,.40,.05],hippo:[2.6,4,.30,.32],walrus:[2.8,4,.34,.10],croc:[3.0,5,.22,.24],tortoise:[2.6,9,.22,.14],warthog:[2.2,6,.26,.03],buffalo:[1.7,6,.16,.05],gaur:[1.2,6,.12,.09],seal:[1.0,8,.10,.42],peacock:[1.6,10,.05,.12],guineafowl:[1.2,10,.05,.05],tiger:[.7,6,.08,0],vulturefly:[1.4,8,.08,.02]};
 for(const k in SKIN)if(RIG[k])RIG[k].skin=SKIN[k];
 
 // palpebra superiore a riposo (0 occhio tondo, 1 quasi chiuso)
-const LID={brownbear:.22,wolf:.25,wolfbk:.25,lynx:.32,eubison:.35,redfox:.25,wildboar:.35,eagleowl:.24,goldeneagle:.30,lion:.52,lioness:.46,tiger:.42,leopard:.34,cheetah:.28,polarbear:.25,elephant:.35,asianele:.35,rhino:.35,blackrhino:.35,hippo:.30,hyena:.25,brownhyena:.25,wilddog:.2,dhole:.25,jackal:.25,walrus:.4,seal:0,vervet:.30,groundhornbill:.1,gull:.25,secretary:.15};
+const LID={muskox:.35,moose:.30,wolverine:.22,snowyowl:.24,brownbear:.22,wolf:.25,wolfbk:.25,lynx:.32,eubison:.35,redfox:.25,wildboar:.35,eagleowl:.24,goldeneagle:.30,lion:.52,lioness:.46,tiger:.42,leopard:.34,cheetah:.28,polarbear:.25,elephant:.35,asianele:.35,rhino:.35,blackrhino:.35,hippo:.30,hyena:.25,brownhyena:.25,wilddog:.2,dhole:.25,jackal:.25,walrus:.4,seal:0,vervet:.30,groundhornbill:.1,gull:.25,secretary:.15};
 for(const k in RIG)RIG[k].lid=LID[k]===undefined?.15:LID[k];

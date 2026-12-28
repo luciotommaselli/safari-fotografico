@@ -31,5 +31,37 @@ bosco:{id:'bosco',alb:.80,dark:1,name:'Bosco europeo',place:'Carpazi, Romania',s
     w.scatter(170,(x,z,R)=>{if(!w.free(x,z,1.2))return;w.rock(x,z,.25+R()*R()*1.5,.7);return 1;});
     // sassi del torrente
     for(let i=0;i<420;i++){const x=(w.R()-.5)*820,z=this.riv(x)+(w.R()-.5)*16;w.rock(x,z,.12+Math.pow(w.R(),2.4)*.9,.6+.3*w.R(),undefined,{ghost:1});}}
+},
+tundra:{id:'tundra',alb:.90,name:'Tundra',place:'Rifugio artico, Alaska',seed:83,wl:0,ground:['leaves','rockygrass','gravel','mud'],tileS:[2.6,3.6,3.2,2.8],colA:[.86,.40,.27],colA2:[.98,.66,.30],colB:[.66,.62,.34],colC:[.66,.68,.74],colR:[.33,.345,.42],alt:[13,27,46,74],mud:.55,grassTex:'heath',gh:[.13,.34],g1:[1.0,.92,.86],g2:[.92,1.0,.80],grassC:[.135,.080,.030],gb:[.080,.048,.020],clR:24,clK:.55,bump:.07,fogK:.80,
+  times:{giorno:{sun:[2.9,2.65,2.3],amb:[.40,.48,.58],gnd:[.24,.19,.12],exp:.98},alba:{amb:[.46,.50,.60],gnd:[.34,.28,.22],exp:1.12},tramonto:{amb:[.46,.48,.56],gnd:[.34,.27,.20],exp:1.10}},
+  treeTypes:['dwA','dwB','dwC','dwD','cotA','firB','firA'],
+  treeC:{_:[1,1,1],dwA:[.54,.50,.52],dwB:[.62,.58,.56],dwC:[.80,.74,.72],dwD:[.62,.56,.58],cotA:[1,1,1],firB:[.42,.52,.34],firA:[.42,.52,.34]},rockC:[.56,.55,.54],
+  water:[[96,-64,33],[0,0,455]],wc:[.022,.036,.050],wc2:[.05,.08,.09],wave:.09,skyRot:.62,mount:[8.2,1.35,1,.92],mc1:[.085,.080,.078],mc2:[.62,.65,.72],
+  ponds:[[96,-64,30],[-46,-108,15],[-152,56,24],[52,122,17],[178,74,19],[-10,-250,20],[232,-152,26],[-236,-60,18],[118,198,24],[-118,188,17],[-256,96,22],[276,18,16],[22,-124,9],[-34,78,9],[20,-20,7],[-90,-20,8],[190,-20,8]],
+  pd(x,z,n){let m=9;for(const p of this.ponds){const r=p[2]*3.4;if(Math.abs(x-p[0])<r&&Math.abs(z-p[1])<r)m=Math.min(m,pond(x,z,p,n));}return m;},
+  crag(x,z){return Math.max(smooth(92,30,hyp((x+196)*.86,z+232)),smooth(70,24,hyp(x-262,(z-190)*.9))*.8);},
+  height(x,z,n){let h=4.3+5.4*n.f(x/250+2,z/250,3)+1.2*n.f(x/62,z/62+3,2)+.13*n.n(x/6,z/6)+.10*n.n(x/2.6,z/2.6);
+    const e=smooth(215,440,Math.max(-z+26*n.n(x/70,2),Math.abs(x)*.95,z*.86)),rg=1-Math.abs(n.f(x/125,z/125+7,4));h+=e*(12+58*rg*rg*e);
+    const q=this.crag(x,z);h+=q*(24+9*n.n(x/21,z/21)+5*Math.abs(n.n(x/8,z/8)));
+    const d=this.pd(x,z,n);h=lerp(h,1.0+.16*n.n(x/11,z/11),smooth(2.9,1.35,d));h=lerp(h,-1.15,smooth(1.14,.45,d));return d>1.22?Math.max(h,.5):h;},
+  roads:[{loop:true,p:[[0,40],[72,28],[150,16],[204,-66],[166,-160],[62,-198],[-62,-184],[-134,-96],[-126,-6],[-62,42]]},{loop:false,p:[[-62,42],[-86,118],[-30,176],[34,190]]}],
+  start:{x:0,z:40,yaw:1.30},
+  open(x,z,n){return 1-smooth(-.10,.20,n.f(x/44,z/44+9,3))*smooth(1.5,2.2,this.pd(x,z,n));},
+  bare(x,z,n){return clamp(this.crag(x,z)*1.5-.35+.5*n.f(x/9,z/9,2),0,1)*.9;},
+  zone(x,z,w){const n=w.noise,d=this.pd(x,z,n),wet=smooth(2.5,1.2,d),c=this.crag(x,z);return[clamp(.86+.45*n.f(x/26,z/26,2)+.3*wet,0,1)*smooth(1.0,1.15,d)*(1-.8*c),clamp(.40+.95*n.f(x/50,z/50+5,3)+wet*.55+c*.3,0,1),clamp(.35+.8*n.f(x/40,z/40,2)+wet*.5,0,1),0];},
+  populate(w){const n=w.noise,O=(x,z)=>this.open(x,z,n);
+    // roccioni delle pecore di Dall
+    for(const[cx,cz,R,N]of[[-196,-232,62,150],[262,190,46,80]])for(let i=0;i<N;i++){const a=w.R()*6.28,r=Math.sqrt(w.R())*R,s=(.5+3.6*Math.pow(w.R(),2))*(1-.35*r/R),x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(w.roadDist(x,z)>5+s)w.rock(x,z,s,.6+.5*w.R());}
+    // massi erratici
+    w.scatter(150,(x,z,R)=>{if(!w.free(x,z,1.2))return;w.rock(x,z,.16+Math.pow(R(),4)*1.35,.6+.3*R());return 1;});
+    for(const p of this.ponds)for(let i=0;i<16;i++){const a=w.R()*6.28,r=p[2]*(.92+.5*w.R());w.rock(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r,.10+Math.pow(w.R(),3)*.6,.6,undefined,{ghost:1});}
+    // betulle nane e salici nani: rosso, arancio e giallo d'inizio autunno
+    w.scatter(8200,(x,z,R)=>{const o=O(x,z);if(R()<o*.94||!w.free(x,z,.3,2.8)||this.crag(x,z)>.5||w.height(x,z)>30)return;const v=n.f(x/34+4,z/34,2)+.55*(R()-.5),k=v<.10?'dwA':v<.30?'dwB':'dwD';w.tree(k,x,z,.36+R()*.50+(k!=='dwA'?.26*R():0),{sp:.42,r:0});return 1;});
+    // tappeto di mirtilli e uva ursina
+    w.scatter(6800,(x,z,R)=>{if(!w.free(x,z,.12,2.6)||this.crag(x,z)>.6||w.height(x,z)>34)return;const v=n.f(x/21,z/21+7,2)+.5*(R()-.5);w.tree('dwC',x,z,.13+R()*.17,{sp:.18,r:0});return 1;});
+    // erioforo attorno agli stagni
+    w.scatter(900,(x,z,R)=>{const d=this.pd(x,z,n);if(d>2.3||d<1.2||!w.free(x,z,.1,2.6))return;w.tree('cotA',x,z,.26+R()*.16,{sp:.15,r:0});return 1;});
+    // pochi abeti stentati al limite del bosco
+    w.scatter(120,(x,z,R)=>{if(z<40||n.f(x/70,z/70+2,2)<.06||!w.free(x,z,.8,5)||this.crag(x,z)>.3)return;w.tree(R()<.8?'firB':'firA',x,z,1.2+R()*R()*3.6,{sp:.8,r:.12});return 1;});}
 }
 });
