@@ -1,6 +1,6 @@
 // Service worker: rende il safari installabile e giocabile anche senza rete.
 // Prima prova la rete, poi usa la copia salvata: un ambiente già aperto una volta funziona offline.
-const CACHE = 'safari-9232e9549c';
+const CACHE = 'safari-ee3eb523ac';
 const FILES = [
   "./",
   "./index.html",
@@ -29,7 +29,8 @@ const FILES = [
   "./h/deserto.jpg",
   "./h/giungla.jpg",
   "./h/savana.jpg",
-  "./h/tundra.jpg"
+  "./h/tundra.jpg",
+  "./h/yellowstone.jpg"
 ];
 
 self.addEventListener('install', e => {
